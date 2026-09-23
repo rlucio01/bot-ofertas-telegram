@@ -479,21 +479,29 @@ def converter(url: str) -> Oferta:
             list_url = item_info.get("list_url")
 
             # 3. Extração dos dados do produto:
-            # Primeiro, tenta ler o card completo do produto pela página da lista de afiliados (wishlist hub),
-            # que nunca é bloqueada por captcha e contém o card do produto com foto, preço e desconto!
+            # Tenta ler o card do produto pela página da lista de afiliados (wishlist hub),
+            # que nunca é bloqueada por captcha e contém foto, preço e desconto.
+            # Como a inclusão do item na lista pelo ML pode levar 1 a 2 segundos, fazemos até 3 tentativas.
             oferta = None
             if list_url:
                 try:
                     page.goto(list_url, wait_until="domcontentloaded", timeout=25000)
-                    soup = BeautifulSoup(page.content(), "lxml")
-                    cards = soup.select("div.poly-card")
-                    for c in cards:
-                        parsed = _parse_card(c)
-                        if parsed and (not id_produto or id_produto in parsed.url_produto or id_produto in parsed.id_produto):
-                            oferta = parsed
+                    for tentativa in range(3):
+                        soup = BeautifulSoup(page.content(), "lxml")
+                        cards = soup.select("div.poly-card")
+                        for c in cards:
+                            parsed = _parse_card(c)
+                            if parsed and id_produto and (
+                                id_produto.lower() in parsed.id_produto.lower()
+                                or id_produto.lower() in parsed.url_produto.lower()
+                            ):
+                                oferta = parsed
+                                break
+                        if oferta:
                             break
-                    if not oferta and cards:
-                        oferta = _parse_card(cards[0])
+                        if tentativa < 2:
+                            page.wait_for_timeout(1500)
+                            page.reload(wait_until="domcontentloaded")
                 except Exception as e:
                     log.warning("Falha ao ler dados da list_url do ML (%s)", e)
 

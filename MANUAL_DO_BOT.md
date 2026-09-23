@@ -64,7 +64,7 @@ O bot opera através de um pipeline em 5 etapas sequenciais a cada ciclo:
 
 ## 3. Comandos e Interações no Telegram
 
-Fale com o seu bot no privado do Telegram (apenas o seu usuário configurado em `TELEGRAM_OWNER_ID` tem permissão para os comandos administrativos):
+Fale com o seu bot no privado do Telegram (apenas os usuários configurados em `TELEGRAM_OWNER_ID` — aceita múltiplos IDs separados por vírgula — têm permissão para converter links e executar comandos administrativos):
 
 | Comando | O que faz |
 |---|---|

@@ -35,7 +35,11 @@ class Config:
         # .env (segredos)
         self.bot_token: str = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
         self.chat_id: str = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-        self.owner_id: int = int(os.getenv("TELEGRAM_OWNER_ID", "0").strip() or 0)
+        raw_owner = os.getenv("TELEGRAM_OWNER_ID", "").strip()
+        self.owner_ids: list[int] = [
+            int(x.strip()) for x in raw_owner.split(",") if x.strip().lstrip("-").isdigit()
+        ]
+        self.owner_id: int = self.owner_ids[0] if self.owner_ids else 0
         self.amazon_tag: str = os.getenv("AMAZON_TAG", "").strip()
         self.amazon_credential_id: str = os.getenv("AMAZON_CREDENTIAL_ID", "").strip()
         self.amazon_credential_secret: str = os.getenv("AMAZON_CREDENTIAL_SECRET", "").strip()
@@ -105,7 +109,7 @@ def verificar() -> list[str]:
         pendencias.append("TELEGRAM_BOT_TOKEN (crie o bot no @BotFather)")
     if not config.chat_id:
         pendencias.append("TELEGRAM_CHAT_ID (canal/grupo onde o bot vai postar)")
-    if not config.owner_id:
+    if not config.owner_ids:
         pendencias.append("TELEGRAM_OWNER_ID (seu user id — mande /id para o bot)")
     if not config.amazon_tag:
         pendencias.append("AMAZON_TAG (tag/Store ID do Amazon Associates)")

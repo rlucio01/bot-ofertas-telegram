@@ -18,8 +18,8 @@ def cmd_check(_):
         print("✅ Token do bot")
     if config.chat_id:
         print(f"✅ Canal/grupo: {config.chat_id}")
-    if config.owner_id:
-        print(f"✅ Owner id: {config.owner_id}")
+    if config.owner_ids:
+        print(f"✅ Owner id(s): {', '.join(str(i) for i in config.owner_ids)}")
     if config.amazon_tag:
         print(f"✅ Amazon tag: {config.amazon_tag}")
     if config.shopee_app_id and config.shopee_app_secret:

@@ -96,13 +96,14 @@ def escolher(ofertas: list[Oferta], n: int) -> list[Oferta]:
 
 
 async def avisar_dono(bot: Bot, texto: str) -> None:
-    """Manda um aviso no privado do dono (se configurado) — para operação sem supervisão."""
-    if not config.owner_id:
+    """Manda um aviso no privado do(s) dono(s) (se configurado) — para operação sem supervisão."""
+    if not config.owner_ids:
         return
-    try:
-        await bot.send_message(config.owner_id, texto)
-    except Exception as e:
-        log.warning("Não consegui avisar o dono: %s", e)
+    for oid in config.owner_ids:
+        try:
+            await bot.send_message(oid, texto)
+        except Exception as e:
+            log.warning("Não consegui avisar o dono (%s): %s", oid, e)
 
 
 async def executar_ciclo(bot: Bot) -> int:

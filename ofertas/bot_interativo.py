@@ -55,7 +55,8 @@ async def _cmd_status(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 def _e_dono(update: Update) -> bool:
-    return bool(config.owner_id) and update.effective_user.id == config.owner_id
+    user_id = update.effective_user.id if update.effective_user else 0
+    return bool(config.owner_ids) and user_id in config.owner_ids
 
 
 async def _cmd_ciclo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -67,7 +68,7 @@ async def _cmd_ciclo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def _receber_link(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if not config.owner_id:
+    if not config.owner_ids:
         await update.message.reply_text(
             "⚠️ Defina TELEGRAM_OWNER_ID no .env para usar o conversor.\n"
             f"Seu user id é `{update.effective_user.id}`.", parse_mode="Markdown")
@@ -127,6 +128,9 @@ async def _receber_forward(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 async def _callback(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
+    if not _e_dono(update):
+        await q.answer("⚠️ Você não tem permissão para esta ação.", show_alert=True)
+        return
     await q.answer()
     acao, _, token = q.data.partition(":")
     oferta = _pendentes.pop(token, None)
