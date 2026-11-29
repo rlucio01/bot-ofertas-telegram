@@ -7,12 +7,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     TZ=America/Sao_Paulo \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-# Instala utilitários de sistema, fuso horário e Node.js 22 (para a ponte WhatsApp)
+# Instala utilitários de sistema, fuso horário, libatomic1 (Playwright) e Node.js 22 (ponte WhatsApp)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tzdata \
     ca-certificates \
     curl \
     gnupg \
+    libatomic1 \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
