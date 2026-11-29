@@ -1,7 +1,7 @@
 [project]
-name = "grupo-ofertas-telegram"
-version = "0.1.0"
-description = "Bot de ofertas para canal/grupo do Telegram com links de afiliado (Mercado Livre, Shopee, Amazon)"
+name = "bot-ofertas"
+version = "0.2.0"
+description = "Bot de ofertas para Telegram e WhatsApp com links de afiliado (ML, Shopee, Amazon, AliExpress, Terabyte)"
 requires-python = ">=3.12"
 dependencies = [
     "python-telegram-bot[job-queue]>=21.6",

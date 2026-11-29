@@ -3,8 +3,8 @@ version: "3.8"
 services:
   bot-ofertas:
     build: .
-    image: bot-ofertas-telegram:latest
-    container_name: bot-ofertas-telegram
+    image: bot-ofertas:latest
+    container_name: bot-ofertas
     restart: unless-stopped
     # shm_size generoso para o Chromium headless do Playwright não travar
     shm_size: "1gb"
@@ -12,12 +12,15 @@ services:
       - .env
     environment:
       # Modo: "run" (bot puro 24x7 no terminal) ou "painel" (painel web na porta 8481 + bot automático)
-      - APP_MODE=run
+      - APP_MODE=${APP_MODE:-painel}
+      - AUTO_START_BOT=${AUTO_START_BOT:-true}
+      - PAINEL_HOST=0.0.0.0
+      - PAINEL_PORT=8481
       - TZ=America/Sao_Paulo
     volumes:
-      # Persistência do banco SQLite (ofertas.db), sessão do ML (ml_profile) e nichos (nichos.json)
+      # Persistência do banco SQLite (ofertas.db), sessão do ML (ml_profile), WhatsApp (whatsapp-auth) e nichos
       - ./data:/app/data
       - ./config.yaml:/app/config.yaml:ro
     ports:
-      # Descomente para acessar o painel localmente em http://localhost:8481 quando APP_MODE=painel
+      # Acesse o painel localmente em http://localhost:8481 quando APP_MODE=painel
       - "8481:8481"

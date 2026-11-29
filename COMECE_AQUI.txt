@@ -1,9 +1,10 @@
 ================================================================
-  BOT DE OFERTAS PARA TELEGRAM  —  COMECE AQUI
+  BOT DE OFERTAS (TELEGRAM + WHATSAPP)  —  COMECE AQUI
 ================================================================
 
-Este bot posta promocoes (Mercado Livre, Shopee, Amazon) no seu
-canal do Telegram com os SEUS links de afiliado.
+Este bot posta promocoes (Mercado Livre, Shopee, Amazon,
+AliExpress e Terabyte) no seu canal/grupo do Telegram e/ou do
+WhatsApp com os SEUS links de afiliado.
 
 ----------------------------------------------------------------
   JEITO FACIL (recomendado): PAINEL GRAFICO
@@ -13,20 +14,22 @@ canal do Telegram com os SEUS links de afiliado.
 
 Ele prepara tudo sozinho e abre um painel no seu navegador, onde
 voce:
+  - conecta o WhatsApp lendo o QR code e escolhe canal ou grupo;
   - preenche a configuracao em formulario (sem mexer em arquivos);
   - descobre os IDs do Telegram com um botao;
   - instala o navegador e faz o login do Mercado Livre por botoes;
+  - gera previa de links avulsos e posta com 1 clique;
   - liga/desliga o bot e ve tudo funcionando ao vivo.
 
-Na primeira vez ele pode pedir para instalar o "uv" e reabrir o
-PAINEL.bat - so seguir o que aparecer na tela.
+Na primeira vez ele pode pedir para instalar o "uv" ou "Node.js"
+(o Node.js e usado apenas se voce for conectar o WhatsApp).
 
-Antes de comecar voce precisa de:
-  - Um bot criado no @BotFather (Telegram) -> guarde o TOKEN.
-  - Um canal no Telegram com o seu bot como ADMINISTRADOR.
-  - Suas contas de afiliado (Mercado Livre / Amazon / Shopee).
+Antes de comecar voce precisa de (conforme o que for usar):
+  - Para Telegram: token do @BotFather + canal com bot como ADMIN.
+  - Para WhatsApp: um chip secundario + canal (admin) ou grupo.
+  - Suas contas de afiliado (ML / Shopee / Amazon / AliExpress / Terabyte).
 
-O passo a passo completo, com telas, esta no arquivo README.md.
+O passo a passo completo esta no arquivo README.md.
 
 ----------------------------------------------------------------
   DEU ERRO "Failed to spawn: python"?
@@ -38,11 +41,8 @@ DESATIVADO, confirme e reinicie o PC. (Nao desliga o antivirus.)
 ----------------------------------------------------------------
   IMPORTANTE
 ----------------------------------------------------------------
-- Use as SUAS proprias contas de afiliado (as comissoes vao para
-  quem configurar).
-- Avise no seu canal que sao links de afiliado (exigencia dos
-  programas, principalmente Amazon).
-- NUNCA compartilhe o arquivo .env (ele guarda suas senhas).
-
-Duvidas? Veja o README.md ou os comentarios do video.
+- Use um CHIP SEPARADO para o WhatsApp (automacao nao oficial
+  pode sofrer restricoes).
+- Avise no seu canal/grupo que sao links de afiliado.
+- NUNCA compartilhe o arquivo .env nem a pasta data/.
 ================================================================

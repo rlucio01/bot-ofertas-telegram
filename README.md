@@ -1,340 +1,275 @@
-# Bot de Ofertas para Telegram 🔥
+# Bot de Ofertas — Telegram & WhatsApp 🔥📲
 
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Node.js](https://img.shields.io/badge/node.js-22%20LTS-green?logo=node.js)](https://nodejs.org/)
 [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Docker Swarm](https://img.shields.io/badge/docker%20swarm-compatible-blue?logo=docker)](https://docs.docker.com/engine/swarm/)
 [![Telegram](https://img.shields.io/badge/Telegram-Bot%20API-blue?logo=telegram)](https://core.telegram.org/bots/api)
-[![Canal de Ofertas](https://img.shields.io/badge/Canal%20de%20Ofertas-t.me%2Fofertasdolucio-2CA5E0?logo=telegram&logoColor=white)](https://t.me/ofertasdolucio)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-Canais%20%26%20Grupos-25D366?logo=whatsapp&logoColor=white)](https://www.whatsapp.com/)
 [![Playwright](https://img.shields.io/badge/playwright-chromium-green.svg?logo=playwright)](https://playwright.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Um bot autônomo, modular e **100% híbrido** para Telegram que garimpa as melhores promoções no **Mercado Livre**, **Shopee** e **Amazon**, aplica automaticamente os seus links de afiliado comissionados e publica ofertas formatadas profissionalmente no seu canal ou grupo.
+Um bot autônomo e **100% híbrido** que garimpa promoções reais no **Mercado Livre**, **Shopee**, **Amazon**, **AliExpress** e **Terabyte**, aplica automaticamente os **seus links de afiliado** e publica as ofertas no **Telegram** e/ou no **WhatsApp** (Canais e Grupos).
 
-> 💰 **100% dos seus ganhos**: O bot não tem intermediários nem taxas. Todas as comissões geradas pelas vendas vão direto para as suas próprias contas de afiliado das plataformas.
+> 💰 **100% dos seus ganhos**: Não há intermediários nem taxas. Todas as comissões das vendas vão diretamente para as suas próprias contas de afiliado.
 
 <p align="center">
   <img src="docs/images/demonstracao-post-telegram.png" alt="Demonstração de Postagem no Telegram" width="520">
   <br>
-  <em>Exemplo real de oferta garimpada e postada automaticamente no canal com foto, desconto e botão de afiliado</em>
+  <em>Exemplo real de oferta garimpada e postada automaticamente com foto, desconto e link de afiliado</em>
 </p>
 
-> 📢 **Veja o bot em ação na prática!**  
-> Criamos um canal demonstrativo no Telegram gerado 100% por este bot para você conferir a velocidade e a qualidade das postagens ao vivo:  
-> 👉 **[Entre no canal Ofertas do Lúcio (t.me/ofertasdolucio)](https://t.me/ofertasdolucio)** para experimentar e acompanhar!
+> 📢 **Veja o bot em ação!**  
+> Confira um canal de demonstração rodando com este projeto: 👉 **[t.me/ofertasdolucio](https://t.me/ofertasdolucio)**
 
 ---
 
-## 🌟 Por que este bot é Híbrido?
+## 🌟 O que o Bot Faz (Para Quem Está Começando)
 
-Este projeto foi desenhado para atender perfeitamente aos **dois principais perfis de uso**:
+Você pode usar o bot no **Telegram**, no **WhatsApp** ou **nos dois ao mesmo tempo**:
 
-```
+```text
                   ┌─────────────────────────────────────────┐
-                  │        BOT DE OFERTAS TELEGRAM          │
+                  │              BOT DE OFERTAS             │
                   └────────────────────┬────────────────────┘
                                        │
             ┌──────────────────────────┴──────────────────────────┐
             ▼                                                     ▼
 ┌───────────────────────┐                             ┌───────────────────────┐
 │   CENÁRIO 1: NO PC    │                             │  CENÁRIO 2: NA NUVEM  │
-│    (Windows/macOS)    │                             │  (VPS Linux / Docker) │
+│       (Windows)       │                             │  (VPS Linux / Docker) │
 ├───────────────────────┤                             ├───────────────────────┤
-│ • Painel gráfico web  │                             │ • 24 horas x 7 dias   │
-│ • Início com 2 cliques│                             │ • Docker Swarm/Compose│
-│ • Sem custos de server│                             │ • Traefik com SSL auto│
-│ • Perfeito p/ começar │                             │ • Alta disponibilidade│
+│ • Painel web visual   │                             │ • Ligado 24h x 7 dias │
+│ • 2 cliques p/ abrir  │                             │ • Docker Swarm/Compose│
+│ • Sem custo de server │                             │ • QR Code no painel   │
+│ • Ideal para começar  │                             │ • Traefik com HTTPS   │
 └───────────────────────┘                             └───────────────────────┘
 ```
 
-1. **No seu Computador (Windows / macOS / Linux)**:
-   - Dê 2 cliques no `PAINEL.bat` e configure tudo por um **painel visual no navegador** sem tocar no terminal.
-   - Faça login único no Mercado Livre em uma janela normal do Chrome.
-   - Ideal para quem não quer gastar com servidor e prefere rodar enquanto usa o PC.
+### Principais Recursos
 
-2. **Na Nuvem 24x7 (VPS Ubuntu / Docker / Portainer Swarm / Traefik)**:
-   - Container pronto com **Playwright + Chromium headless** para Linux.
-   - **Ponte de Sessão Inteligente (`ml_state.json`)**: os cookies do Mercado Livre são sincronizados com um único arquivo leve (9 KB) e **auto-renovados a cada ciclo** de scraping, mantendo o bot ativo 24/7 sem expirar.
-   - Integração pronta com Docker Swarm, Portainer e Traefik (HTTPS com Let's Encrypt automático).
-
----
-
-## ⚡ Funcionalidades Principais
-
-* **Garimpo Automático Multi-Loja**:
-  * **Mercado Livre**: Garimpa a página de ofertas reais com alta taxa de desconto e gera links curtos oficiais `meli.la/...` via motor Linkbuilder integrado.
-  * **Shopee**: Integração via Open API oficial de Afiliados (GraphQL), buscando por palavras-chave ou ofertas em destaque com links rastreados.
-  * **Amazon**: Coleta ofertas por departamento ou busca com aplicação imediata da sua tag de associado (`seunome-20`) ou via Creators API.
-* **Layout Visual Atraente no Telegram**:
-  * Imagem em alta resolução do produto.
-  * Título formatado e limpo.
-  * Comparativo de preço: **De R$ X por R$ Y** (com desconto percentual em destaque).
-  * Botão inline interativo: `🛒 Ver Oferta no Mercado Livre / Shopee / Amazon`.
-* **Dois Modos de Publicação**:
-  1. **Piloto Automático (24x7)**: Roda em ciclos periódicos (ex: a cada 45 minutos), seleciona os maiores descontos, faz rodízio entre as plataformas e posta sozinho.
-  2. **Conversor Manual (No privado do Bot)**: Envie qualquer link de produto no privado do seu bot. Ele extrai os dados, gera o link de afiliado e responde com uma prévia interativa com botões `[ ✅ Postar no Canal ]` e `[ 🗑 Descartar ]`.
-* **Banco de Dados Anti-Repetição (SQLite)**:
-  * Nunca repete a mesma oferta dentro do intervalo de dias configurado (padrão 7 dias).
-* **Filtros e Nichos Customizáveis**:
-  * Defina desconto mínimo (ex: apenas itens acima de 25% OFF).
-  * Limites de preço mínimo e máximo.
-  * Blacklist de palavras (bloqueie itens indesejados como capinhas, películas, etc.).
-  * Restrinja para nichos específicos (ex: apenas Informática, Games, Casa & Cozinha, Moda).
-* **Horário Comercial Ativo**:
-  * Configure um intervalo (ex: `08:00-23:00`) para o bot não incomodar seus inscritos durante a madrugada.
-* **Controle Total via Telegram**:
-  * `/status`: Exibe a saúde das lojas, horário ativo, uptime e total de postagens já realizadas.
-  * `/ciclo`: Dispara uma rodada de garimpo e postagem imediatamente no canal.
-  * `/id`: Informa o seu ID de usuário e o ID do canal para facilitar a configuração.
+- **5 Lojas Suportadas**:
+  - 💛 **Mercado Livre**: garimpa ofertas reais e gera links curtos oficiais `meli.la/...` via Linkbuilder integrado.
+  - 🧡 **Shopee**: busca pela Open API oficial de afiliados com link rastreado.
+  - 📦 **Amazon**: busca por departamento/Creators API com a sua tag (`seunome-20`).
+  - 🛒 **AliExpress**: busca pela API oficial do AliExpress Portals.
+  - 🖥️ **Terabyte**: conversor de links de parceiro (`?p=`) e coleta opcional controlada.
+- **Telegram + WhatsApp Juntos (ou Separados)**:
+  - No **Telegram**: posta com foto, preço riscado *De / Por*, percentual de desconto e botão `🛒 Pegar oferta`.
+  - No **WhatsApp**: conecta via **QR Code** direto no painel web e posta com foto + texto formatado em **Canais** (`whatsapp.com/channel/...`) e/ou **Grupos** (`chat.whatsapp.com/...`).
+- **Dois Modos de Uso**:
+  1. **Piloto Automático**: a cada X minutos (padrão 45 min), busca as melhores promoções, evita repetir produtos e posta respeitando horário comercial e limites anti-ban do WhatsApp.
+  2. **Conversor Manual**: cole qualquer link de produto no privado do bot no Telegram (e escolha **Só Telegram**, **Só WhatsApp** ou **Postar nos dois**) ou cole direto no **Painel Web** em *Publicar um link*.
+- **Seletor Visual de Nichos**: escolha categorias prontas no painel (Tecnologia, Celulares, Games, Casa, Moda, Beleza, Pet, etc.) ou deixe tudo marcado para postar de todas as categorias.
 
 ---
 
-## 🛒 Como as Plataformas de Afiliado Funcionam
+## ⚠️ Aviso Importante Sobre o WhatsApp
 
-| Plataforma | Origem das Ofertas | Geração do Link com Comissão | Requisitos |
-|---|---|---|---|
-| **Mercado Livre** | Página de Super Ofertas e categorias do ML | Linkbuilder oficial integrado (gera `https://meli.la/...`) | Conta de Afiliado ML + Login único |
-| **Shopee** | Open API oficial de afiliados da Shopee | A própria API já retorna o link comissionado | App ID e App Secret da Open API Shopee |
-| **Amazon** | Vitrine de Ofertas por Departamento | Aplicação automática da sua tag (`seunome-20`) ou Creators API | Tag do Amazon Associados Brasil |
+A conexão com o WhatsApp funciona por meio de uma ponte local (biblioteca **Baileys**, semelhante ao WhatsApp Web). Como não é a API oficial paga da Meta, existe risco de restrição ou banimento caso seja usada de forma abusiva.
 
----
-
-## 🚀 Guia de Início Rápido
-
-Escolha o cenário que melhor atende à sua necessidade:
+**Boas práticas para não ter problemas:**
+1. Use um **chip secundário** (número separado do seu WhatsApp pessoal).
+2. Adicione esse número secundário como **administrador do seu Canal** (ou membro/admin do seu Grupo).
+3. Mantenha os limites de segurança no [`config.yaml`](config.yaml) (`max_posts_dia_whatsapp: 30` e `variacao_espacamento_segundos: 60`).
 
 ---
 
-### CENÁRIO 1: No seu Computador (Windows)
+## 🛒 Resumo das Contas de Afiliado
 
-#### 1. Instalação rápida do `uv`
-Abra o **PowerShell** do Windows e instale o gerenciador moderno de Python `uv`:
+Você só precisa preencher as lojas que quiser usar:
+
+| Loja | O que você precisa ter | Onde pegar |
+|---|---|---|
+| **Mercado Livre** | Etiqueta de afiliado + login único | Painel de Afiliados ML → **Linkbuilder** (`ML_ETIQUETA`) |
+| **Shopee** | App ID e App Secret | Portal de Afiliados Shopee → **Abrir API / Open API** |
+| **Amazon** | Tag de associado (ex: `seunome-20`) | Amazon Associados Brasil (Creators API é opcional) |
+| **AliExpress** | App Key, App Secret e Tracking ID | `portals.aliexpress.com` → Tools → API |
+| **Terabyte** | Código de parceiro (`p=`) | Central do Cliente Terabyte → Parceiros → Links |
+
+---
+
+## 🚀 Passo a Passo — Rodando no Seu Computador (Windows)
+
+Se você quer testar ou usar no seu próprio PC sem mexer com servidor, siga estes 4 passos:
+
+### Passo 1: Instalar o `uv` e o `Node.js`
+Abra o **PowerShell** (ou Terminal do Windows) e cole estes dois comandos:
 ```powershell
 winget install astral-sh.uv
+winget install OpenJS.NodeJS.LTS
 ```
-*(Feche e reabra o PowerShell após a instalação).*
+*(O `Node.js` é usado apenas se você for conectar o WhatsApp. Depois de instalar, feche e abra o PowerShell novamente.)*
 
-#### 2. Baixar o projeto
-Clone este repositório ou baixe o arquivo ZIP e descompacte em uma pasta da sua preferência:
+### Passo 2: Baixar o projeto
 ```powershell
-git clone https://github.com/rlucio01/bot-ofertas-telegram.git
-cd bot-ofertas-telegram
+git clone https://github.com/rlucio01/bot-ofertas.git
+cd bot-ofertas
 ```
+*(Ou baixe o ZIP pelo GitHub e extraia em uma pasta.)*
 
-#### 3. Abrir o Painel Gráfico
-Dê dois cliques no arquivo **`PAINEL.bat`** (ou execute no terminal):
-```powershell
-.\PAINEL.bat
-```
-O script instalará as dependências automaticamente e abrirá o painel no seu navegador (`http://localhost:8481`).
+### Passo 3: Abrir o Painel Visual
+Dê **2 cliques no arquivo [`PAINEL.bat`](PAINEL.bat)**.  
+Ele instala tudo sozinho na primeira vez e abre o painel no navegador em **`http://127.0.0.1:8481`**.
 
-#### 4. No Painel Web:
-1. **Preencha suas credenciais**: Token do Telegram, IDs e tags das lojas.
-2. Clique em **Instalar Navegador** (baixa o Chromium necessário para o Mercado Livre).
-3. Clique em **Fazer Login no Mercado Livre**: Uma janela do navegador será aberta; faça login na sua conta do ML e feche a janela.
-4. Clique em **Ligar Bot**. Pronto! O bot já estará garimpando e postando no canal.
+### Passo 4: Configurar tudo pelo Painel (sem mexer em código)
+1. **Conectar WhatsApp** *(opcional)*:
+   - Na caixa **📲 Conectar WhatsApp**, aparecerá um **QR Code**.
+   - No celular do chip do bot: abra o WhatsApp → **⋮ (ou Configurações)** → **Aparelhos conectados** → **Conectar um aparelho** → aponte para o QR Code.
+   - Cole o link do seu **Canal** (`https://whatsapp.com/channel/...`) ou **Grupo** (`https://chat.whatsapp.com/...`) — ou clique em **👥 Listar grupos** para selecionar com 1 clique.
+   - Clique em **💾 Salvar e verificar** e depois em **✉️ Enviar post de teste**.
+2. **Configurar Telegram** *(opcional — pode usar só WhatsApp, só Telegram ou os dois)*:
+   - Preencha o **Token do bot** (criado no `@BotFather`), clique em **💾 Salvar** e depois em **🔎 Detectar IDs do Telegram** para preencher seu ID e o ID do canal com 1 clique.
+3. **Preencher as lojas de afiliado**: coloque os códigos de ML, Shopee, Amazon, AliExpress e/ou Terabyte e clique em **💾 Salvar**.
+4. **Mercado Livre**: clique em **⬇️ Instalar navegador** e depois em **🔑 Login Mercado Livre** (entre na sua conta do ML no navegador que abrir e feche a janela).
+5. **Ligar o bot**: clique no botão **Ligar bot** no topo do painel!
 
 > [!TIP]
-> **Deixar rodando em segundo plano:** Você pode fechar o painel e dar dois cliques em `run.bat` sempre que quiser iniciar o bot silenciosamente.
-> Para iniciar junto com o Windows: Pressione `Win + R`, digite `shell:startup` e cole um atalho para o `run.bat`.
+> Depois de tudo configurado, você pode fechar o painel e usar o [`run.bat`](run.bat) sempre que quiser rodar o bot direto sem abrir a tela web.
 
 ---
 
-### CENÁRIO 2: Na Nuvem 24x7 (VPS Linux / Docker Swarm / Portainer)
+## ☁️ Passo a Passo — Rodando 24h na VPS (Docker / Portainer)
 
-Ideal para quem possui uma VPS (Ubuntu 22.04 / 24.04) e deseja que as ofertas sejam garimpadas e postadas 24 horas por dia, 7 dias por semana, sem precisar de computador ligado.
+Se você usa uma VPS Linux com **Docker** ou **Portainer + Traefik**, o mesmo container já inclui Python, Chromium (Playwright) e Node.js (ponte do WhatsApp).
 
-#### 1. Gerar os Cookies do Mercado Livre no PC
-Como a VPS Linux não possui interface gráfica de login com captcha, você faz o login no seu PC local uma única vez:
-```powershell
-# No seu computador local:
-uv run python -m ofertas ml-login
-uv run python -m ofertas ml-export
-```
-Isso gera o arquivo portátil `data/ml_state.json` (~9 KB).
+### 1. Como funciona o QR Code do WhatsApp na VPS?
+Como a VPS não tem tela, você abre o **Painel Web** do container no navegador (`https://seu-dominio` com senha do Traefik, ou por túnel SSH `http://localhost:8481`), escaneia o QR Code **uma única vez** e pronto: a sessão fica salva para sempre em `/opt/bot-ofertas/data/whatsapp-auth`.
 
-#### 2. Preparar os Diretórios na VPS
-Conecte-se à sua VPS via SSH:
-```bash
-sudo mkdir -p /opt/bot-ofertas/data
-sudo chown -R $USER:$USER /opt/bot-ofertas
-```
-
-Envie o arquivo `ml_state.json` e o `config.yaml` do seu PC para a VPS:
-```powershell
-# No PowerShell do seu PC:
-scp data/ml_state.json usuario@ip_da_vps:/opt/bot-ofertas/data/
-scp config.yaml usuario@ip_da_vps:/opt/bot-ofertas/
-```
-
-#### 3. Subir via Docker Compose (Modo Simples)
-Na VPS, crie o arquivo `.env` na pasta `/opt/bot-ofertas/.env` com suas credenciais (veja [.env.example](.env.example)) e execute:
-```bash
-cd /opt/bot-ofertas
-docker compose up -d --build
-```
-
-#### 4. Subir via Portainer (Docker Swarm com Traefik SSL)
-Se você usa Docker Swarm com Traefik:
-1. No Portainer, acesse **Swarm** → **Stacks** → **+ Add Stack**.
-2. Nome: `bot-ofertas`.
-3. Cole o conteúdo do arquivo [`portainer-stack-swarm.yml`](portainer-stack-swarm.yml).
-4. Na seção **Environment Variables**, preencha:
-   * `DOMAIN`: seu domínio (ex: `ofertas.seudominio.com`)
-   * `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_OWNER_ID`
-   * `ML_ETIQUETA`, `AMAZON_TAG`, `SHOPEE_APP_ID`, `SHOPEE_APP_SECRET`
-   * `APP_MODE`: `run` (modo silencioso 24x7) ou `painel` (painel web protegido por Traefik)
-5. Clique em **Deploy the stack**.
+### 2. Passos rápidos na VPS
+1. **No seu PC**, faça o login do Mercado Livre uma vez (se usar ML) e exporte os cookies:
+   ```powershell
+   uv run python -m ofertas ml-login
+   uv run python -m ofertas ml-export
+   ```
+   Envie `data/ml_state.json` e `config.yaml` para `/opt/bot-ofertas/` na VPS.
+2. **Na VPS**, faça o build da imagem Docker atualizada:
+   ```bash
+   docker build -t bot-ofertas:latest .
+   ```
+3. **No Portainer (Swarm)**, use o arquivo [`portainer-stack-swarm.yml`](portainer-stack-swarm.yml):
+   - Deixe `APP_MODE=painel` (com BasicAuth do Traefik ativado para proteger com senha!) enquanto conecta o WhatsApp e lê o QR Code.
+   - Preencha `WHATSAPP_CANAL` nas variáveis de ambiente (ou preencha direto pelo painel web depois que subir).
+   - **Nunca** altere `replicas: 1` (o Telegram e o WhatsApp aceitam apenas 1 instância ativa por sessão).
 
 > [!NOTE]
-> Consulte o guia completo com prints e dicas de segurança em: **[DEPLOY_VPS_PORTAINER.md](DEPLOY_VPS_PORTAINER.md)**.
+> Veja o guia completo e detalhado para VPS, conexão de WhatsApp de teste, BasicAuth e túnel SSH em: **[DEPLOY_VPS_PORTAINER.md](DEPLOY_VPS_PORTAINER.md)**.
 
 ---
 
-## 🔑 Como Obter as Credenciais Necessárias
+## 🔑 Como Obter Cada Credencial
 
-### 1. Telegram (Bot e Canal)
-1. Abra o Telegram e converse com o [@BotFather](https://t.me/BotFather).
-2. Envie o comando `/newbot`, escolha um nome e um `@username` terminado em `bot`.
-3. Copie o **HTTP API Token** gerado e guarde para o `TELEGRAM_BOT_TOKEN`.
-4. Crie um canal público ou privado no Telegram.
-5. Vá em **Administradores do Canal** → **Adicionar Administrador** → busque pelo `@username` do seu bot e conceda a permissão de **Publicar Mensagens**.
-6. **Descobrir seu Chat ID e Owner ID**:
-   - Inicie o bot com o token preenchido.
-   - No privado do bot, envie o comando `/id` para descobrir o seu `TELEGRAM_OWNER_ID`.
-   - Encaminhe qualquer mensagem do seu canal para o bot para descobrir o `TELEGRAM_CHAT_ID`.
+<details>
+<summary><b>1. Telegram (Token, Canal e Meu ID)</b></summary>
 
-### 2. Menu de Comandos Azul no Telegram
-Para que os comandos apareçam como um menu interativo no Telegram:
-1. No [@BotFather](https://t.me/BotFather), envie `/setcommands`.
-2. Selecione o seu bot e envie o texto abaixo:
-```text
-status - Ver saúde das fontes e estatísticas
-ciclo - Disparar ciclo imediato de postagens
-id - Descobrir meu ID de usuário e ID do canal
-```
+1. No Telegram, converse com o [@BotFather](https://t.me/BotFather), envie `/newbot`, dê um nome e um `@username` terminado em `bot`. Copie o **Token**.
+2. Crie um canal no Telegram e adicione o seu bot como **Administrador** com permissão de publicar mensagens.
+3. Coloque o token no painel, salve, mande `/start` para o seu bot no privado, encaminhe uma mensagem do canal para ele e clique em **🔎 Detectar IDs do Telegram**.
+4. *(Opcional)* No `@BotFather`, envie `/setcommands` para criar o menu azul com:
+   ```text
+   status - Ver saúde das fontes, WhatsApp e estatísticas
+   ciclo - Disparar ciclo imediato de postagens
+   id - Descobrir meu ID de usuário e ID do canal
+   ```
+</details>
 
-### 3. Mercado Livre Afiliados
-1. Cadastre-se no [Programa de Afiliados do Mercado Livre](https://www.mercadolivre.com.br/afiliados).
-2. No menu **Linkbuilder**, copie o código da sua **"Etiqueta em uso"** (ex: `minhatag`) e salve como `ML_ETIQUETA`.
-3. Faça o login único através do comando `uv run python -m ofertas ml-login`.
+<details>
+<summary><b>2. WhatsApp (Canal ou Grupo)</b></summary>
 
-### 4. Shopee Afiliados
-1. Acesse o [Portal de Afiliados Shopee](https://affiliate.shopee.com.br/).
-2. No menu lateral, acesse **Open API** (ou *Abrir API*).
-3. Copie o seu **App ID** e o seu **App Secret** e preencha em `SHOPEE_APP_ID` e `SHOPEE_APP_SECRET`.
+- **Para Canal**: entre no seu canal → **⋮** → **Informações do canal** → **Compartilhar link** (`https://whatsapp.com/channel/...`). Certifique-se de que o chip conectado é dono ou administrador do canal (**⋮ > Informações do canal > Convidar administradores**).
+- **Para Grupo**: copie o link de convite (`https://chat.whatsapp.com/...`) ou, depois de ler o QR Code no painel, clique em **👥 Listar grupos** e selecione o grupo na lista.
+- **Vários destinos**: você pode colocar mais de um link/JID separado por vírgula (ex: `https://whatsapp.com/channel/abc, https://chat.whatsapp.com/xyz`).
+</details>
 
-### 5. Amazon Associados
-1. Acesse o [Amazon Associados Brasil](https://associados.amazon.com.br/).
-2. Copie o seu **ID de Associado** no canto superior direito (ex: `seunome-20`) e preencha em `AMAZON_TAG`.
-3. *(Opcional)*: Se possuir acesso à *Creators API*, preencha `AMAZON_CREDENTIAL_ID` e `AMAZON_CREDENTIAL_SECRET`.
+<details>
+<summary><b>3. Mercado Livre, Shopee, Amazon, AliExpress e Terabyte</b></summary>
+
+- **Mercado Livre**: acesse [mercadolivre.com.br/afiliados](https://www.mercadolivre.com.br/afiliados) → **Linkbuilder** → copie a **Etiqueta em uso** (`ML_ETIQUETA`).
+- **Shopee**: acesse [affiliate.shopee.com.br](https://affiliate.shopee.com.br/) → **Open API** → copie `App ID` e `App Secret`.
+- **Amazon**: acesse [associados.amazon.com.br](https://associados.amazon.com.br/) → copie sua tag (`seunome-20`). *(Creators API é opcional).*
+- **AliExpress**: acesse `portals.aliexpress.com` → **Tools → API** → copie `App Key`, `App Secret` e `Tracking ID`.
+- **Terabyte**: Central do Cliente → **Parceiros → Links** → copie o código depois de `p=`.
+</details>
 
 ---
 
-## ⚙️ Personalização de Filtros e Nichos (`config.yaml`)
+## ⚙️ Configurações de Filtros e Anti-Ban (`config.yaml`)
 
-O arquivo [`config.yaml`](config.yaml) permite afinar completamente o comportamento do garimpeiro:
+O arquivo [`config.yaml`](config.yaml) controla horários, descontos e proteções contra banimento:
 
 ```yaml
 geral:
-  intervalo_minutos: 45        # Frequência dos ciclos automáticos
-  max_posts_por_ciclo: 3       # Máximo de produtos postados por ciclo
-  espacamento_segundos: 120    # Intervalo entre posts para evitar flood
-  nao_repetir_dias: 7          # Quantos dias esperar antes de repostar o mesmo item
-  horario_ativo: "08:00-23:00" # Horário operacional (evita posts de madrugada)
-
-filtros:
-  desconto_minimo: 25          # % mínimo de desconto real para postar
-  preco_minimo: 20             # Ignora produtos muito baratos (ex: R$ 20)
-  preco_maximo: 5000           # Ignora produtos acima desse teto
-  palavras_bloqueadas:         # Lista negra de termos
-    - capinha
-    - pelicula
-    - cabo
-
-fontes:
-  mercadolivre:
-    ativa: true
-    categorias: {}             # Vazio = todas as categorias; ou especifique ex: MLB1051 (Celulares)
-  amazon:
-    ativa: true
-    departamentos: {}          # Vazio = todas; ou especifique ex: electronics, computers
-    buscas: ["echo dot", "kindle"]
-  shopee:
-    ativa: true
-    buscas: ["fone bluetooth", "gamer", "air fryer"]
+  intervalo_minutos: 45              # Busca novas ofertas a cada 45 min
+  max_posts_por_ciclo: 3             # Máximo de ofertas por rodada
+  espacamento_segundos: 120          # Pausa base entre um post e outro
+  variacao_espacamento_segundos: 60  # + até 60s aleatórios no WhatsApp (ritmo humano)
+  max_posts_dia_whatsapp: 30         # Teto diário no WhatsApp (0 = sem teto)
+  nao_repetir_dias: 7                # Não repete o mesmo produto dentro de 7 dias
+  horario_ativo: "08:00-23:00"       # Só posta nesse horário ("" = 24h)
 ```
 
 ---
 
-## 💻 Referência dos Comandos CLI
+## 💻 Comandos Úteis no Terminal
 
-Você pode executar ações diretamente via linha de comando:
-
-| Comando | Descrição |
+| Comando | O que faz |
 |---|---|
-| `uv run python -m ofertas check` | Valida credenciais do `.env` e checa a saúde das integrações |
-| `uv run python -m ofertas run` | Inicia o bot interativo + agendador de ciclos automáticos |
-| `uv run python -m ofertas painel` | Abre o painel de controle web gráfico na porta 8481 |
-| `uv run python -m ofertas ciclo` | Força a execução de um ciclo completo imediatamente |
-| `uv run python -m ofertas ml-login` | Abre navegador com interface gráfica para login único no ML |
-| `uv run python -m ofertas ml-export` | Exporta a sessão ativa do ML para `data/ml_state.json` |
-| `uv run python -m ofertas testar ml` | Simula o garimpo no Mercado Livre e lista os descontos no terminal |
-| `uv run python -m ofertas testar shopee` | Simula o garimpo na Shopee e lista as ofertas |
-| `uv run python -m ofertas testar amazon` | Simula o garimpo na Amazon |
-| `uv run python -m ofertas converter <URL>` | Converte qualquer link para link de afiliado sem postar |
-| `uv run python -m ofertas postar <URL>` | Converte e publica o link diretamente no canal configurado |
+| `uv run python -m ofertas painel` | Abre o painel web gráfico (porta 8481) |
+| `uv run python -m ofertas check` | Mostra o status do Telegram, WhatsApp e lojas |
+| `uv run python -m ofertas run` | Roda o bot 24x7 (ciclos automáticos + conversor) |
+| `uv run python -m ofertas ciclo` | Executa 1 rodada de busca e postagem agora |
+| `uv run python -m ofertas converter <URL>` | Converte um link e mostra a prévia (sem postar) |
+| `uv run python -m ofertas postar <URL>` | Converte e posta (aceita `--destino ambos/telegram/whatsapp`) |
+| `uv run python -m ofertas testar <loja>` | Testa `ml`, `shopee`, `amazon`, `aliexpress` ou `terabyte` |
 
 ---
 
-## 📁 Estrutura do Repositório
+## 📁 Estrutura do Projeto
 
 ```text
-bot-ofertas-telegram/
-├── config.yaml               # Parâmetros operacionais e filtros de nicho
-├── .env.example              # Modelo de variáveis de ambiente
-├── requirements.txt          # Dependências pip para Docker
-├── pyproject.toml / uv.lock  # Gerenciamento uv local
-├── Dockerfile                # Imagem de produção com Chromium e Python 3.12
-├── docker-compose.yml        # Orquestração local / standalone
-├── portainer-stack-swarm.yml # Stack oficial para Docker Swarm com Traefik
-├── PAINEL.bat / run.bat      # Executáveis rápidos para Windows
-├── MANUAL_DO_BOT.md          # Manual aprofundado de comandos e dicas
-├── DEPLOY_VPS_PORTAINER.md   # Passo a passo completo para VPS e Docker Swarm
+bot-ofertas/
+├── config.yaml               # Intervalos, filtros, anti-ban e lojas ativas
+├── .env.example              # Modelo das chaves e tokens (copie para .env)
+├── Dockerfile                # Container Python 3.12 + Node.js 22 + Chromium
+├── docker-compose.yml        # Orquestração Docker local
+├── portainer-stack-swarm.yml # Stack Docker Swarm + Traefik
+├── PAINEL.bat / run.bat      # Atalhos com 2 cliques no Windows
+├── DEPLOY_VPS_PORTAINER.md   # Guia passo a passo na VPS
+├── MANUAL_DO_BOT.md          # Manual detalhado de uso
 │
-└── ofertas/                  # Código-fonte da aplicação
-    ├── __main__.py / main.py # CLI e ponto de entrada
-    ├── bot_interativo.py     # Bot do Telegram, handlers e JobQueue
-    ├── config.py             # Validação e leitura de configurações
-    ├── db.py                 # Banco anti-repetição SQLite (data/ofertas.db)
-    ├── formatter.py          # Formatação dos posts em HTML
-    ├── models.py             # Modelos de dados das ofertas
-    ├── nichos.py             # Mapeamento de categorias e nichos
-    ├── painel.py             # Servidor HTTP do painel web
-    ├── pipeline.py           # Pipeline: Coleta -> Filtro -> Escolha -> Afiliado -> Post
-    ├── telegram_poster.py    # Envio de mídias e botões para o Telegram
-    └── sources/              # Módulos das lojas (ML, Shopee, Amazon)
+├── ponte/                    # Ponte Node.js para WhatsApp (Baileys)
+│   ├── package.json
+│   └── ponte.mjs
+│
+├── data/                     # Dados persistentes (não vai para o Git)
+│   ├── ml_profile/           # Sessão do Mercado Livre
+│   ├── whatsapp-auth/        # Sessão conectada do WhatsApp
+│   ├── canal.json            # Cache dos canais/grupos do WhatsApp
+│   ├── nichos.json           # Nichos selecionados no painel
+│   └── ofertas.db            # Histórico anti-repetição (SQLite)
+│
+└── ofertas/                  # Código Python principal
+    ├── bot_interativo.py     # Bot do Telegram + conversor TG/WA + loop
+    ├── pipeline.py           # Coleta -> Filtro -> Escolha -> Afiliado -> Post
+    ├── whatsapp.py           # Cliente HTTP da ponte WhatsApp
+    ├── telegram_poster.py    # Envio de fotos e botões no Telegram
+    ├── formatter.py          # Layout HTML (Telegram) e Markdown (WhatsApp)
+    ├── painel.py / html      # Painel web (QR Code, prévia, nichos, logs)
+    └── sources/              # Mercado Livre, Shopee, Amazon, AliExpress, Terabyte
 ```
 
 ---
 
-## ⚖️ Conformidade e Boas Práticas
+## ⚖️ Boas Práticas e Segurança
 
-* **Aviso Legal Obrigatório**: As regras dos programas de afiliados (especialmente da Amazon) exigem transparência. Insira na descrição ou nas mensagens fixadas do seu canal:
-  > *"Como participante dos programas de afiliados do Mercado Livre, Shopee e Amazon, podemos receber uma comissão pelas compras qualificadas realizadas através dos links postados, sem nenhum custo adicional para você."*
-* **Segurança de Segredos**: Nunca cometa o arquivo `.env` nem a pasta `data/`. Eles estão devidamente incluídos no `.gitignore`.
-* **Réplica Única no Docker Swarm**: Devido à arquitetura de *long-polling* do Telegram (`getUpdates`), execute sempre com `replicas: 1` para evitar erros de concorrência (`HTTP 409 Conflict`).
-
----
-
-## 👏 Créditos e Agradecimentos
-
-Este projeto foi inspirado e baseado no projeto original e tutorial em vídeo de **Kenzo Nakagawa**.
-
-* 📺 **Tutorial em Vídeo (Instalação Local no PC)**: [Assista ao vídeo no YouTube](https://youtu.be/Wjt_LMtGftI?si=5ruxvaG5ORmTT5Dj)
-* Deixamos aqui nosso agradecimento e os devidos créditos ao Kenzo por compartilhar a base inicial da automação local! A partir desse conceito, evoluímos a solução para uma arquitetura **100% híbrida**, adicionando suporte completo a **Linux, Docker, Docker Swarm com Traefik (VPS 24x7) e persistência inteligente de sessão via `ml_state.json`**.
+- **Aviso de Afiliado**: os programas de afiliados exigem transparência. Coloque na descrição do seu canal/grupo:
+  > *"Como participante de programas de afiliados, podemos receber comissão pelas compras qualificadas realizadas através dos links postados, sem custo adicional para você."*
+- **Nunca compartilhe `.env` ou a pasta `data/`**: eles guardam tokens e sessões logadas.
 
 ---
 
-## 📄 Licença
+## 👏 Créditos e Licença
 
-Distribuído sob a licença **MIT**. Veja `LICENSE` para mais detalhes. Sinta-se livre para usar, modificar e contribuir!
+Baseado inicialmente no projeto em vídeo de **Kenzo Nakagawa** ([assista no YouTube](https://youtu.be/Wjt_LMtGftI?si=5ruxvaG5ORmTT5Dj)) e evoluído para uma arquitetura híbrida multi-plataforma (**Telegram + WhatsApp**, **5 lojas**, **Docker/Swarm + Painel Web**).
+
+Distribuído sob a licença **MIT**.

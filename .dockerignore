@@ -7,6 +7,10 @@ __pycache__
 .env
 data/pw-browsers
 data/ml_profile
+data/whatsapp-auth
+data/tb_profile
 data/ofertas.db
 data/*.html
+ponte/node_modules
+ofertas-whatsapp
 *.bat

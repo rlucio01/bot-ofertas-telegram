@@ -1,13 +1,15 @@
 import asyncio
 import logging
+import random
 import re
 
 from telegram import Bot
 
-from . import db
+from . import db, whatsapp
 from .config import config, dentro_do_horario
+from .formatter import montar_texto_whatsapp
 from .models import Oferta
-from .sources import amazon, mercadolivre, shopee
+from .sources import aliexpress, amazon, mercadolivre, shopee, terabyte
 from .telegram_poster import postar_oferta
 
 log = logging.getLogger("ofertas.pipeline")
@@ -25,6 +27,21 @@ def coletar() -> list[Oferta]:
                 log.error("Shopee: %s", e)
         else:
             log.warning("Shopee ativa no config.yaml mas sem credenciais no .env — pulando")
+
+    if config.fonte_ali.get("ativa"):
+        if aliexpress.tem_api():
+            try:
+                todas += aliexpress.buscar_ofertas(int(config.fonte_ali.get("limite", 30)))
+            except Exception as e:
+                log.error("AliExpress: %s", e)
+        else:
+            log.warning("AliExpress ativa no config.yaml mas sem credenciais no .env — pulando")
+
+    if config.fonte_tb.get("ativa"):
+        try:
+            todas += terabyte.buscar_ofertas()
+        except Exception as e:
+            log.error("Terabyte: %s", e)
 
     if config.fonte_amazon.get("ativa"):
         if config.amazon_tag:
@@ -95,9 +112,15 @@ def escolher(ofertas: list[Oferta], n: int) -> list[Oferta]:
     return escolhidas
 
 
-async def avisar_dono(bot: Bot, texto: str) -> None:
-    """Manda um aviso no privado do(s) dono(s) (se configurado) — para operação sem supervisão."""
-    if not config.owner_ids:
+def publicar_whatsapp(o: Oferta) -> None:
+    """Posta uma oferta no(s) destino(s) configurado(s) do WhatsApp e contabiliza no DB."""
+    whatsapp.enviar(montar_texto_whatsapp(o), o.imagem)
+    db.registrar_whatsapp(o)
+
+
+async def avisar_dono(bot: Bot | None, texto: str) -> None:
+    """Manda um aviso no privado do(s) dono(s) no Telegram (se configurado)."""
+    if not bot or not config.owner_ids:
         return
     for oid in config.owner_ids:
         try:
@@ -106,10 +129,33 @@ async def avisar_dono(bot: Bot, texto: str) -> None:
             log.warning("Não consegui avisar o dono (%s): %s", oid, e)
 
 
-async def executar_ciclo(bot: Bot) -> int:
-    """Um ciclo completo: coletar -> filtrar -> escolher -> gerar links -> postar. Retorna nº de posts."""
+async def executar_ciclo(bot: Bot | None = None) -> int:
+    """Um ciclo completo: coletar -> filtrar -> escolher -> gerar links -> postar. Retorna nº de ofertas postadas."""
     if not dentro_do_horario():
         log.info("Fora do horário ativo (%s) — ciclo pulado", config.horario_ativo)
+        return 0
+
+    usar_tg = bool(bot and config.bot_token and config.chat_id)
+    wa_configurado = whatsapp.configurado()
+    usar_wa = bool(wa_configurado and whatsapp.conectado())
+
+    if wa_configurado and not usar_wa:
+        log.warning("WhatsApp configurado mas desconectado (leia o QR code no painel)")
+
+    restam_wa = 0
+    if usar_wa:
+        restam_wa = (
+            (config.max_posts_dia_whatsapp - db.postadas_whatsapp_hoje())
+            if config.max_posts_dia_whatsapp
+            else 10**6
+        )
+        if restam_wa <= 0:
+            log.info("Teto de %d posts/dia no WhatsApp atingido — WhatsApp pulado neste ciclo",
+                     config.max_posts_dia_whatsapp)
+            usar_wa = False
+
+    if not usar_tg and not usar_wa:
+        log.info("Nenhum destino ativo (Telegram/WhatsApp) — ciclo pulado")
         return 0
 
     brutas = await asyncio.to_thread(coletar)
@@ -131,15 +177,33 @@ async def executar_ciclo(bot: Bot) -> int:
         if not o.url_afiliado:
             log.warning("Sem link de afiliado, pulando: %s", o.titulo[:60])
             continue
-        try:
-            await postar_oferta(bot, o, config.chat_id)
-        except Exception as e:
-            log.error("Falha ao postar '%s': %s", o.titulo[:60], e)
+
+        postou_algum = False
+
+        if usar_tg:
+            try:
+                await postar_oferta(bot, o, config.chat_id)
+                postou_algum = True
+            except Exception as e:
+                log.error("Falha ao postar no Telegram '%s': %s", o.titulo[:60], e)
+
+        if usar_wa and restam_wa > 0:
+            try:
+                await asyncio.to_thread(publicar_whatsapp, o)
+                restam_wa -= 1
+                postou_algum = True
+                log.info("Postado no WhatsApp: %s", o.titulo[:70])
+            except Exception as e:
+                log.error("Falha ao postar no WhatsApp '%s': %s", o.titulo[:60], e)
+
+        if not postou_algum:
             continue
+
         db.registrar(o)
         postadas += 1
         if o is not escolhidas[-1]:
-            await asyncio.sleep(config.espacamento_segundos)
+            extra_wa = random.randint(0, max(0, config.variacao_espacamento)) if usar_wa else 0
+            await asyncio.sleep(config.espacamento_segundos + extra_wa)
 
     log.info("Ciclo: %d coletadas, %d aprovadas, %d postadas", len(brutas), len(boas), postadas)
     return postadas

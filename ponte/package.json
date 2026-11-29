@@ -1,0 +1,14 @@
+{
+  "name": "ofertas-whatsapp-ponte",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Ponte local entre o bot de ofertas e o WhatsApp (Baileys — Canais e Grupos)",
+  "type": "module",
+  "main": "ponte.mjs",
+  "scripts": { "start": "node ponte.mjs" },
+  "dependencies": {
+    "baileys": "7.0.0-rc14",
+    "pino": "^9.0.0",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-# Garante a existência da pasta data e permissões
-mkdir -p /app/data /app/data/ml_profile
+# Garante a existência da pasta data e subpastas persistentes (ML + WhatsApp)
+mkdir -p /app/data /app/data/ml_profile /app/data/whatsapp-auth
 
 MODE="${APP_MODE:-$1}"
 

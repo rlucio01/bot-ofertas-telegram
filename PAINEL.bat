@@ -22,12 +22,26 @@ if errorlevel 1 (
   exit /b
 )
 
-REM 2) Instala/atualiza as dependencias (rapido depois da primeira vez)
+REM 2) Node.js (usado pela ponte do WhatsApp — opcional se usar so Telegram)
+where node >nul 2>nul
+if errorlevel 1 (
+  echo   [Aviso] Node.js nao encontrado. Para usar WhatsApp, instale Node.js LTS.
+  echo.
+) else (
+  if not exist "ponte\node_modules\baileys" (
+    echo   Instalando dependencias da ponte WhatsApp - so na primeira vez...
+    pushd ponte
+    call npm install --no-audit --no-fund
+    popd
+  )
+)
+
+REM 3) Instala/atualiza as dependencias Python (rapido depois da primeira vez)
 echo   Preparando o ambiente (pode demorar na primeira vez)...
 uv sync
 if errorlevel 1 goto erro
 
-REM 3) Abre o painel no navegador
+REM 4) Abre o painel no navegador
 echo.
 echo   Abrindo o painel no navegador...
 echo   (deixe esta janela aberta enquanto usar o painel)

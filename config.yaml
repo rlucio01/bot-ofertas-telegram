@@ -1,11 +1,13 @@
 # Configuração do bot de ofertas (o que não é segredo fica aqui; segredos vão no .env)
 
 geral:
-  intervalo_minutos: 45        # de quanto em quanto tempo buscar ofertas novas
-  max_posts_por_ciclo: 3       # máximo de ofertas postadas por ciclo
-  espacamento_segundos: 120    # pausa entre um post e outro no mesmo ciclo
-  nao_repetir_dias: 7          # não repostar o mesmo produto dentro desse prazo
-  horario_ativo: "08:00-23:00" # só posta nesse intervalo (hora do PC); "" = 24h
+  intervalo_minutos: 45              # de quanto em quanto tempo buscar ofertas novas
+  max_posts_por_ciclo: 3             # máximo de ofertas postadas por ciclo
+  espacamento_segundos: 120          # pausa entre um post e outro no mesmo ciclo
+  variacao_espacamento_segundos: 60  # + até X s aleatórios quando postar no WhatsApp (anti-ban)
+  max_posts_dia_whatsapp: 30         # teto de posts por dia no WhatsApp (anti-ban); 0 = sem teto
+  nao_repetir_dias: 7                # não repostar o mesmo produto dentro desse prazo
+  horario_ativo: "08:00-23:00"       # só posta nesse intervalo (hora do PC); "" = 24h
 
 filtros:
   desconto_minimo: 25          # % mínimo de desconto para postar (ofertas automáticas)
@@ -14,7 +16,7 @@ filtros:
   palavras_bloqueadas: []      # ex: [capinha, película] — ignora ofertas com essas palavras
 
 # Por padrão o bot pega ofertas de TODAS as categorias.
-# JEITO FÁCIL de escolher um nicho: use o seletor "Categorias do canal" no PAINEL
+# JEITO FÁCIL de escolher um nicho: use o seletor "Categorias / Nichos" no PAINEL
 # (marca com o mouse — substitui as listas abaixo, sem editar este arquivo).
 # JEITO MANUAL/AVANÇADO: preencha as listas abaixo (veja os exemplos comentados).
 fontes:
@@ -56,3 +58,17 @@ fontes:
     #   - fone bluetooth
     #   - tênis
     #   - panela
+
+  aliexpress:
+    ativa: true
+    limite: 30                 # produtos pedidos à API por ciclo (só roda se credenciais no .env)
+    buscas: []                 # vazio = produtos em alta (todas categorias).
+
+  terabyte:
+    # ATENÇÃO: as regras do Programa de Parceiros Terabyte PROÍBEM coleta automática de
+    # ofertas sem autorização (condutas proibidas nº 7). Só mude para true se a Terabyte
+    # autorizou você por escrito. O conversor manual de links funciona mesmo com ativa: false.
+    ativa: false
+    limite_chamadas: 10        # máximo de páginas carregadas no site dentro da janela abaixo
+    janela_horas: 24           # período do limite (24 = por dia; 1 = por hora)
+    ler_produto_no_conversor: false  # true = o conversor lê preço/foto (gasta 1 chamada)

@@ -1,9 +1,10 @@
 """Catálogo de nichos para o seletor de categorias do painel.
 
-Cada nicho mapeia, de uma vez, as categorias equivalentes nas três plataformas:
+Cada nicho mapeia, de uma vez, as categorias equivalentes nas plataformas:
 - Mercado Livre: IDs de categoria (ofertas?category=MLB...), validados ao vivo
 - Amazon: aliases de departamento (s?i=<alias>) e/ou termos de busca
-- Shopee: palavras-chave (a Open API busca por keyword)
+- Shopee / AliExpress: palavras-chave (as APIs buscam por keyword)
+- Terabyte: ativa somente quando algum nicho tech for selecionado
 
 A seleção do usuário fica em data/nichos.json (lista de chaves). Nenhum nicho
 marcado = todas as categorias (comportamento padrão).
@@ -14,7 +15,6 @@ from .config import DATA_DIR
 
 ARQ_SELECAO = DATA_DIR / "nichos.json"
 
-# chave -> {emoji, nome, ml{id:nome}, amazon_dep{alias:nome}, amazon_buscas[], shopee[]}
 NICHOS: dict[str, dict] = {
     "tecnologia": {
         "emoji": "💻", "nome": "Tecnologia e Eletrônicos",
@@ -97,6 +97,8 @@ NICHOS: dict[str, dict] = {
     },
 }
 
+NICHOS_TECH = {"tecnologia", "celulares", "games", "eletrodomesticos"}
+
 
 def catalogo() -> list[dict]:
     """Lista para o painel: [{chave, emoji, nome}]."""
@@ -125,6 +127,7 @@ def expandir(chaves: list[str]) -> dict:
     amazon_dep: dict[str, str] = {}
     amazon_buscas: list[str] = []
     shopee: list[str] = []
+    ali: list[str] = []
     for k in chaves:
         n = NICHOS.get(k)
         if not n:
@@ -137,4 +140,15 @@ def expandir(chaves: list[str]) -> dict:
         for kw in n.get("shopee", []):
             if kw not in shopee:
                 shopee.append(kw)
-    return {"ml": ml, "amazon_dep": amazon_dep, "amazon_buscas": amazon_buscas, "shopee": shopee}
+        for kw in (n.get("ali") or n.get("shopee") or []):
+            if kw not in ali:
+                ali.append(kw)
+    tech = any(k in NICHOS_TECH for k in chaves)
+    return {
+        "ml": ml,
+        "amazon_dep": amazon_dep,
+        "amazon_buscas": amazon_buscas,
+        "shopee": shopee,
+        "ali": ali,
+        "tech": tech,
+    }

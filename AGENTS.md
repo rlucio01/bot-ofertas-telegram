@@ -6,8 +6,8 @@ Este arquivo serve como **contexto técnico mestre** para qualquer Agente de IA 
 
 ## 1. 📌 Visão Geral do Projeto
 
-* **Nome do Projeto**: `bot-ofertas-telegram`
-* **Objetivo**: Um bot autônomo para Telegram que garimpa promoções no **Mercado Livre**, **Shopee** e **Amazon**, aplica os links comissionados de afiliado do proprietário e publica os posts automaticamente em um canal ou grupo do Telegram.
+* **Nome do Projeto**: `bot-ofertas`
+* **Objetivo**: Um bot autônomo para **Telegram e WhatsApp** (Canais e Grupos) que garimpa promoções no **Mercado Livre**, **Shopee**, **Amazon**, **AliExpress** e **Terabyte**, aplica os links comissionados de afiliado do proprietário e publica os posts automaticamente nos destinos configurados.
 * **Modos de Operação**:
   1. **Automático (24x7)**: Roda em ciclos agendados (`apscheduler`), filtrando por desconto, preço, horário e evitando repetições via banco SQLite.
   2. **Conversor Interativo**: Permite que o proprietário envie links de produtos no privado do bot para gerar prévias com foto, preço e botões inline de postagem rápida.
@@ -36,7 +36,7 @@ Este arquivo serve como **contexto técnico mestre** para qualquer Agente de IA 
 ## 3. 📂 Estrutura de Arquivos e Responsabilidades
 
 ```text
-d:\PROJETOS\bot-ofertas-telegram/
+bot-ofertas/
 ├── .env.example              # Template de credenciais e chaves
 ├── config.yaml               # Parâmetros operacionais (intervalos, filtros, categorias)
 ├── requirements.txt          # Dependências pip para o Docker
@@ -51,28 +51,37 @@ d:\PROJETOS\bot-ofertas-telegram/
 │
 ├── data/                     # PERSISTÊNCIA (IGNORADA NO GIT, MONTADA VIA VOLUME NO DOCKER)
 │   ├── ml_profile/           # Perfil persistente do Chrome com cookies/sessão logada do ML
-│   ├── ofertas.db            # Banco SQLite (tabela 'postadas')
+│   ├── whatsapp-auth/        # Credenciais da sessão Baileys do WhatsApp
+│   ├── canal.json            # Cache do(s) destino(s) resolvidos do WhatsApp
+│   ├── ofertas.db            # Banco SQLite (tabelas 'postadas' e 'postadas_whatsapp')
 │   ├── nichos.json           # Categorias ativas salvas pelo painel
 │   └── pw-browsers/          # Chromium do Windows (local uv, não usado no Docker)
 │
+├── ponte/                    # PONTE NODE.JS PARA WHATSAPP (Baileys — Canais e Grupos)
+│   ├── package.json
+│   └── ponte.mjs             # Servidor HTTP local em 127.0.0.1:8494
+│
 └── ofertas/                  # PACOTE PRINCIPAL PYTHON
     ├── __main__.py / main.py # CLI dispatcher (check, run, painel, ciclo, testar, etc.)
-    ├── bot_interativo.py     # Telegram Application, handlers (/status, /ciclo, links) e JobQueue
+    ├── bot_interativo.py     # Telegram Application, handlers, conversor (TG/WA) e agendador
     ├── config.py             # Parser do .env + config.yaml + validações
-    ├── db.py                 # Funções SQLite (ja_postada, registrar, total_postadas)
-    ├── formatter.py          # Montagem do layout HTML dos posts (preço De/Por, emojis, etc.)
+    ├── db.py                 # Funções SQLite (ja_postada, registrar, postadas_whatsapp_hoje)
+    ├── formatter.py          # Montagem HTML (Telegram) e Markdown WhatsApp (montar_texto_whatsapp)
     ├── models.py             # Dataclass 'Oferta' (plataforma, id, preco, url_afiliado, etc.)
-    ├── nichos.py             # Mapeamento de categorias e buscas entre as 3 plataformas
-    ├── painel.py             # Servidor HTTP nativo do painel web
+    ├── nichos.py             # Mapeamento de categorias e buscas entre as plataformas
+    ├── painel.py             # Servidor HTTP do painel web (gerencia bot + ponte + QR code)
     ├── painel_html.py        # Template HTML/CSS/JS do painel
-    ├── pipeline.py           # Ciclo autônomo: coletar -> filtrar -> escolher -> afiliar -> postar
-    ├── telegram_poster.py    # Funções de envio de fotos e mensagens com botões inline
+    ├── pipeline.py           # Ciclo autônomo: coletar -> filtrar -> escolher -> afiliar -> postar (TG+WA)
+    ├── telegram_poster.py    # Funções de envio de fotos e mensagens com botões inline no Telegram
+    ├── whatsapp.py           # Cliente HTTP da ponte WhatsApp (canais/grupos/QR)
     ├── utils.py              # User-agent, sessão requests, parse de moeda brasileira
     └── sources/              # MÓDULOS ESPECÍFICOS DE CADA FONTE
         ├── __init__.py       # Factory de fontes (detectar_fonte)
         ├── mercadolivre.py   # Scraping ML + Linkbuilder Playwright
         ├── shopee.py         # Open API GraphQL oficial Shopee
-        └── amazon.py         # Creators API oficial + Fallback Scraping com tag
+        ├── amazon.py         # Creators API oficial + Fallback Scraping com tag
+        ├── aliexpress.py     # Open API oficial AliExpress Portals
+        └── terabyte.py       # Vitrine Terabyte com orçamento de chamadas + p= de parceiro
 ```
 
 ---
@@ -145,7 +154,7 @@ uv run python -m ofertas painel       # Abre o painel web
 ```
 
 ### Na VPS (Docker / Portainer):
-* Build da imagem: `docker build -t bot-ofertas-telegram:latest .`
+* Build da imagem: `docker build -t bot-ofertas:latest .`
 * Logs no Portainer: **Services** → `bot-ofertas_bot` → **Logs**
 * Testes via Telegram:
   * `/status`: Situação do bot e número de postagens.

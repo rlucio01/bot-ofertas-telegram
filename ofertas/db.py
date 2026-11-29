@@ -17,6 +17,12 @@ def _conn() -> sqlite3.Connection:
         " preco REAL,"
         " postada_em TEXT)"
     )
+    c.execute(
+        "CREATE TABLE IF NOT EXISTS postadas_whatsapp ("
+        " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " uid TEXT,"
+        " postada_em TEXT)"
+    )
     return c
 
 
@@ -39,6 +45,33 @@ def registrar(oferta: Oferta) -> None:
         )
 
 
+def registrar_whatsapp(oferta: Oferta) -> None:
+    with _conn() as c:
+        c.execute(
+            "INSERT INTO postadas_whatsapp (uid, postada_em) VALUES (?, ?)",
+            (oferta.uid, dt.datetime.now().isoformat(timespec="seconds")),
+        )
+
+
 def total_postadas() -> int:
     with _conn() as c:
         return c.execute("SELECT COUNT(*) FROM postadas").fetchone()[0]
+
+
+def postadas_whatsapp_hoje() -> int:
+    """Posts feitos hoje no WhatsApp (para o teto diário anti-ban)."""
+    hoje = dt.date.today().isoformat()
+    with _conn() as c:
+        return c.execute(
+            "SELECT COUNT(*) FROM postadas_whatsapp WHERE substr(postada_em, 1, 10) = ?",
+            (hoje,),
+        ).fetchone()[0]
+
+
+def ultimas(n: int = 10) -> list[tuple]:
+    with _conn() as c:
+        return c.execute(
+            "SELECT plataforma, titulo, preco, postada_em FROM postadas "
+            "ORDER BY postada_em DESC LIMIT ?",
+            (n,),
+        ).fetchall()
