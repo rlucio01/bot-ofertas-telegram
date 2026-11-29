@@ -15,7 +15,10 @@ DATA_DIR.mkdir(exist_ok=True)
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(DATA_DIR / "pw-browsers"))
 PW_BROWSERS_DIR = Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"])
 
+ENV_PATH = (BASE_DIR / ".env") if (BASE_DIR / ".env").exists() else (DATA_DIR / ".env")
 load_dotenv(BASE_DIR / ".env")
+if ENV_PATH != BASE_DIR / ".env" and ENV_PATH.exists():
+    load_dotenv(ENV_PATH, override=True)
 
 
 def _ler_yaml() -> dict:
@@ -110,6 +113,8 @@ config = Config()
 def recarregar() -> None:
     """Relê .env e config.yaml no MESMO objeto (quem importou `config` já vê os valores novos)."""
     load_dotenv(BASE_DIR / ".env", override=True)
+    if ENV_PATH != BASE_DIR / ".env" and ENV_PATH.exists():
+        load_dotenv(ENV_PATH, override=True)
     config.__init__()
 
 

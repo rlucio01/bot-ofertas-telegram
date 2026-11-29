@@ -22,12 +22,11 @@ from urllib.parse import urlparse
 
 import requests
 
-from .config import BASE_DIR, DATA_DIR, PW_BROWSERS_DIR, config, recarregar
+from .config import BASE_DIR, DATA_DIR, ENV_PATH, PW_BROWSERS_DIR, config, recarregar
 from .painel_html import PAGINA
 
 HOST = os.getenv("PAINEL_HOST", "127.0.0.1")
 PORT = int(os.getenv("PAINEL_PORT", "8481"))
-ENV_PATH = BASE_DIR / ".env"
 
 # (chave, rótulo, grupo, é_segredo, ajuda)
 CAMPOS = [
