@@ -22,6 +22,8 @@ from ..models import Oferta
 log = logging.getLogger("ofertas.aliexpress")
 
 ENDPOINT = "https://api-sg.aliexpress.com/sync"
+METODO_HOT = "aliexpress.affiliate.hotproduct.query"
+METODO_PADRAO = "aliexpress.affiliate.product.query"
 MOEDA = "BRL"
 IDIOMA = "PT"
 PAIS = "BR"
@@ -45,25 +47,30 @@ def _chamar(metodo: str, params: dict) -> dict:
             "Configure ALIEXPRESS_APP_KEY, ALIEXPRESS_APP_SECRET e "
             "ALIEXPRESS_TRACKING_ID no .env (portals.aliexpress.com > Tools > API)"
         )
-    todos = {
-        "app_key": config.ali_app_key,
-        "method": metodo,
-        "sign_method": "sha256",
-        "timestamp": str(int(time.time() * 1000)),
-        **{k: str(v) for k, v in params.items() if v not in (None, "")},
-    }
-    base = "".join(f"{k}{todos[k]}" for k in sorted(todos))
-    todos["sign"] = hmac.new(
-        config.ali_app_secret.encode(), base.encode(), hashlib.sha256
-    ).hexdigest().upper()
-    r = requests.post(ENDPOINT, data=todos, timeout=30)
-    r.raise_for_status()
-    dados = r.json()
+    for tentativa in range(2):
+        todos = {
+            "app_key": config.ali_app_key,
+            "method": metodo,
+            "sign_method": "sha256",
+            "timestamp": str(int(time.time() * 1000)),
+            **{k: str(v) for k, v in params.items() if v not in (None, "")},
+        }
+        base = "".join(f"{k}{todos[k]}" for k in sorted(todos))
+        todos["sign"] = hmac.new(
+            config.ali_app_secret.encode(), base.encode(), hashlib.sha256
+        ).hexdigest().upper()
+        r = requests.post(ENDPOINT, data=todos, timeout=30)
+        r.raise_for_status()
+        dados = r.json()
 
-    if "error_response" in dados:
-        err = dados["error_response"]
-        raise RuntimeError(f"AliExpress API: {err.get('code')} {err.get('sub_msg') or err.get('msg')}")
-    return dados
+        if "error_response" in dados:
+            err = dados["error_response"]
+            if err.get("code") == "ApiCallLimit" and tentativa == 0:
+                time.sleep(1.2)
+                continue
+            raise RuntimeError(f"AliExpress API: {err.get('code')} {err.get('sub_msg') or err.get('msg')}")
+        return dados
+    return {}
 
 
 def _resp_result(dados: dict) -> dict:
@@ -137,12 +144,24 @@ def _produtos(result: dict) -> list[dict]:
     return prods if isinstance(prods, list) else []
 
 
+def _erro_permissao(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "insufficientpermission" in msg or "permission" in msg
+
+
 def buscar_ofertas(limite: int = 30) -> list[Oferta]:
-    """Ofertas por palavra-chave (fontes.aliexpress.buscas); vazio = produtos em alta."""
+    """Ofertas por palavra-chave (fontes.aliexpress.buscas); vazio = produtos em alta.
+
+    Usa hotproduct.query (Advanced API) e faz fallback automático para product.query
+    (Standard API) caso o app ainda não tenha permissão na Advanced API.
+    """
     termos = config.fonte_ali.get("buscas") or [""]
     por_termo = max(5, limite // len(termos))
     ofertas: dict[str, Oferta] = {}
-    for termo in termos:
+    metodo = METODO_HOT
+    for idx, termo in enumerate(termos):
+        if idx > 0:
+            time.sleep(0.6)
         params = {
             "tracking_id": config.ali_tracking_id,
             "target_currency": MOEDA, "target_language": IDIOMA, "ship_to_country": PAIS,
@@ -151,16 +170,26 @@ def buscar_ofertas(limite: int = 30) -> list[Oferta]:
             "sort": "LAST_VOLUME_DESC",
         }
         try:
-            data = _chamar("aliexpress.affiliate.hotproduct.query", params)
+            try:
+                data = _chamar(metodo, params)
+            except Exception as e:
+                if metodo == METODO_HOT and _erro_permissao(e):
+                    log.warning("AliExpress hotproduct sem permissão (%s); usando %s", e, METODO_PADRAO)
+                    metodo = METODO_PADRAO
+                    time.sleep(1.1)
+                    data = _chamar(metodo, params)
+                else:
+                    raise
             for p in _produtos(_resp_result(data)):
                 o = _para_oferta(p)
                 if o and o.url_afiliado:
                     ofertas[o.id_produto] = o
         except Exception as e:
+            msg = str(e).lower()
             log.error("AliExpress '%s': %s", termo or "(em alta)", e)
-            if "sign" in str(e).lower() or "app" in str(e).lower():
+            if "sign" in msg or "app_key" in msg or "appkey" in msg or "invalid app" in msg:
                 break
-    log.info("AliExpress: %d ofertas em %d termo(s)", len(ofertas), len(termos))
+    log.info("AliExpress (%s): %d ofertas em %d termo(s)", metodo, len(ofertas), len(termos))
     return list(ofertas.values())
 
 
