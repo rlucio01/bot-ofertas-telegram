@@ -53,6 +53,7 @@ class Config:
         self.amazon_credential_id: str = os.getenv("AMAZON_CREDENTIAL_ID", "").strip()
         self.amazon_credential_secret: str = os.getenv("AMAZON_CREDENTIAL_SECRET", "").strip()
         self.ml_etiqueta: str = os.getenv("ML_ETIQUETA", "").strip()
+        self.ml_proxy_url: str = os.getenv("ML_PROXY_URL", "").strip()
         self.shopee_app_id: str = os.getenv("SHOPEE_APP_ID", "").strip()
         self.shopee_app_secret: str = os.getenv("SHOPEE_APP_SECRET", "").strip()
         self.ali_app_key: str = os.getenv("ALIEXPRESS_APP_KEY", "").strip()

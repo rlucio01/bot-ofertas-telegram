@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup
 
@@ -31,6 +32,13 @@ PERFIL_DIR = DATA_DIR / "ml_profile"
 STATE_FILE = DATA_DIR / "ml_state.json"
 
 _RE_ID = re.compile(r"(MLB-?\d{6,})")
+_UA_HEADLESS: str | None = None
+
+
+def _proxies_ml() -> dict[str, str] | None:
+    """Retorna mapa de proxies para requests apenas quando ML_PROXY_URL estiver definido."""
+    proxy = config.ml_proxy_url
+    return {"http": proxy, "https": proxy} if proxy else None
 
 
 def e_link(url: str) -> bool:
@@ -51,28 +59,119 @@ def _categorias() -> dict[str, str]:
     return dict(cats) if isinstance(cats, dict) else {str(c): str(c) for c in cats}
 
 
-def buscar_ofertas() -> list[Oferta]:
-    """Página de ofertas do ML, filtrada pelas categorias do config (ofertas?category=MLB...)."""
-    paginas = max(1, int(config.fonte_ml.get("paginas", 1)))
-    categorias = _categorias() or {"": "todas"}
+def _url_ofertas(cat_id: str, pagina: int) -> str:
+    params: dict[str, str | int] = {}
+    if cat_id:
+        params["category"] = cat_id
+    if pagina > 1:
+        params["page"] = pagina
+    return f"{URL_OFERTAS}?{urlencode(params)}" if params else URL_OFERTAS
+
+
+def _bloqueio_ml(url: str) -> bool:
+    u = (url or "").lower()
+    return any(p in u for p in ("captcha", "account-verification", "web-risk-verification"))
+
+
+def _erro_proxy(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(p in msg for p in (
+        "err_proxy", "err_tunnel", "err_connection_refused",
+        "err_connection_timed_out", "proxy", "timed out",
+    ))
+
+
+def _buscar_ofertas_requests(categorias: dict[str, str], paginas: int) -> tuple[list[Oferta], bool]:
     s = sessao()
     ofertas: dict[str, Oferta] = {}
+    bloqueado = False
     for cat_id, nome in categorias.items():
         for pagina in range(1, paginas + 1):
-            params = {}
-            if cat_id:
-                params["category"] = cat_id
-            if pagina > 1:
-                params["page"] = pagina
-            r = s.get(URL_OFERTAS, params=params or None, timeout=30)
+            r = s.get(_url_ofertas(cat_id, pagina), timeout=30)
             r.raise_for_status()
+            if _bloqueio_ml(r.url):
+                log.warning("Mercado Livre %s redirecionou para verificação (%s)", nome, r.url.split("?")[0])
+                bloqueado = True
+                break
             achadas = _parse_pagina(r.text)
+            if not achadas:
+                bloqueado = True
             for o in achadas:
                 ofertas.setdefault(o.id_produto, o)
             log.info("Mercado Livre %s: %d ofertas", nome, len(achadas))
             time.sleep(1)
+        if bloqueado and not ofertas:
+            break
+    log.info("Mercado Livre (requests): %d ofertas coletadas", len(ofertas))
+    return list(ofertas.values()), bloqueado
+
+
+def _buscar_ofertas_playwright(categorias: dict[str, str], paginas: int) -> list[Oferta]:
+    """Coleta ofertas via contexto Playwright único (com proxy ML_PROXY_URL e sessão)."""
+    from playwright.sync_api import sync_playwright
+
+    ofertas: dict[str, Oferta] = {}
+    try:
+        with sync_playwright() as pw:
+            ctx = _abrir_contexto(pw, headless=True, usar_proxy=True)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            try:
+                abortar = False
+                for idx_cat, (cat_id, nome) in enumerate(categorias.items()):
+                    if abortar:
+                        break
+                    for pagina in range(1, paginas + 1):
+                        if idx_cat > 0 or pagina > 1:
+                            time.sleep(0.8)
+                        url = _url_ofertas(cat_id, pagina)
+                        try:
+                            page.goto(url, wait_until="domcontentloaded", timeout=25000)
+                            if _bloqueio_ml(page.url):
+                                log.warning("Mercado Livre bloqueou %s (%s)", nome, page.url.split("?")[0])
+                                if not ofertas:
+                                    abortar = True
+                                break
+                            try:
+                                page.wait_for_selector("div.poly-card", timeout=8000)
+                            except Exception:
+                                pass
+                            if _bloqueio_ml(page.url):
+                                log.warning("Mercado Livre bloqueou %s (%s)", nome, page.url.split("?")[0])
+                                if not ofertas:
+                                    abortar = True
+                                break
+                            achadas = _parse_pagina(page.content())
+                            for o in achadas:
+                                ofertas.setdefault(o.id_produto, o)
+                            log.info("Mercado Livre %s: %d ofertas", nome, len(achadas))
+                        except Exception as e:
+                            if config.ml_proxy_url and _erro_proxy(e):
+                                log.error(
+                                    "Mercado Livre: proxy %s indisponível ao buscar %s (%s) — pulando restante",
+                                    config.ml_proxy_url, nome, e,
+                                )
+                                abortar = True
+                                break
+                            log.warning("Mercado Livre %s (pág %d): %s", nome, pagina, e)
+            finally:
+                ctx.close()
+    except Exception as e:
+        log.error("Mercado Livre (Playwright): %s", e)
+
     log.info("Mercado Livre: %d ofertas coletadas", len(ofertas))
     return list(ofertas.values())
+
+
+def buscar_ofertas() -> list[Oferta]:
+    """Página de ofertas do ML, filtrada pelas categorias do config (ofertas?category=MLB...)."""
+    paginas = max(1, int(config.fonte_ml.get("paginas", 1)))
+    categorias = _categorias() or {"": "todas"}
+    if not config.ml_proxy_url:
+        ofertas, bloqueado = _buscar_ofertas_requests(categorias, paginas)
+        if ofertas or not bloqueado:
+            return ofertas
+        log.info("Mercado Livre: requests bloqueado/vazio — tentando via Playwright")
+    return _buscar_ofertas_playwright(categorias, paginas)
 
 
 def _preco_de(card, seletor_base: str) -> float | None:
@@ -143,7 +242,30 @@ def _parse_pagina(html: str) -> list[Oferta]:
 
 # ── Link de afiliado via Linkbuilder (Playwright + sessão logada) ────
 
-def _abrir_contexto(pw, headless: bool):
+def _descobrir_ua_headless(pw, args: list[str]) -> str:
+    """Detecta o User-Agent nativo do navegador local removendo 'HeadlessChrome/'."""
+    global _UA_HEADLESS
+    if _UA_HEADLESS:
+        return _UA_HEADLESS
+    try:
+        try:
+            b = pw.chromium.launch(headless=True, channel="chrome", args=args)
+        except Exception:
+            b = pw.chromium.launch(headless=True, args=args)
+        try:
+            ctx = b.new_context(locale="pt-BR")
+            p = ctx.new_page()
+            ua = p.evaluate("navigator.userAgent")
+            ctx.close()
+        finally:
+            b.close()
+        _UA_HEADLESS = ua.replace("HeadlessChrome/", "Chrome/") if ua else USER_AGENT
+    except Exception:
+        _UA_HEADLESS = USER_AGENT
+    return _UA_HEADLESS
+
+
+def _abrir_contexto(pw, headless: bool, usar_proxy: bool = True):
     """Google Chrome instalado (build de produção) + perfil persistente do projeto.
 
     O ML recusa login no "Chrome for Testing" do Playwright, então usamos o
@@ -163,9 +285,11 @@ def _abrir_contexto(pw, headless: bool):
         ignore_default_args=["--enable-automation"],
     )
     if headless:
-        kwargs["user_agent"] = USER_AGENT  # o headless real se anuncia como HeadlessChrome
+        kwargs["user_agent"] = _descobrir_ua_headless(pw, args)
     else:
         kwargs["no_viewport"] = True
+    if usar_proxy and config.ml_proxy_url:
+        kwargs["proxy"] = {"server": config.ml_proxy_url}
     try:
         ctx = pw.chromium.launch_persistent_context(str(PERFIL_DIR), **kwargs)
     except Exception as e:
@@ -446,7 +570,9 @@ def converter(url: str) -> Oferta:
     url_limpa = url.split("#")[0]
     if "meli.la/" in url_limpa:
         try:
-            url_limpa = sessao().get(url_limpa, allow_redirects=True, timeout=20).url.split("#")[0]
+            url_limpa = sessao().get(
+                url_limpa, allow_redirects=True, timeout=20, proxies=_proxies_ml()
+            ).url.split("#")[0]
         except Exception as e:
             log.warning("Não consegui expandir o link meli.la: %s", e)
 

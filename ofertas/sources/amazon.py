@@ -460,7 +460,7 @@ def _detalhes(url: str):
 
         if tem_sessao():
             with sync_playwright() as pw:
-                ctx = _abrir_contexto(pw, headless=True)
+                ctx = _abrir_contexto(pw, headless=True, usar_proxy=False)
                 page = ctx.new_page()
                 try:
                     page.goto(url, wait_until="domcontentloaded", timeout=30000)
